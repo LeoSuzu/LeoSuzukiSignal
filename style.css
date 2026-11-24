@@ -50,6 +50,8 @@ h1 { font: 700 clamp(94px, 11.7vw, 168px)/.81 var(--display); letter-spacing: -.
 .actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
 .button { display: inline-flex; justify-content: space-between; align-items: center; gap: 24px; border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 19px; font-size: 12px; font-weight: 600; }
 .button:hover { border-color: var(--cyan); }
+.cv-actions { margin-top: 12px; }
+.cv-pair { display: inline-flex; align-items: center; gap: 14px; }
 .button.primary { background: var(--cyan); border-color: var(--cyan); color: var(--bg); }
 .button.primary:hover { background: var(--text); border-color: var(--text); }
 .hero-bottom { display: flex; width: 100%; align-items: center; gap: 23px; padding-top: 36px; margin-top: auto; font: 11px var(--mono); color: var(--muted); }
