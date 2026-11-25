@@ -39,3 +39,7 @@ test('no outdated "freshly graduated" wording or legacy sources remain', () => {
 test('header uses the LeoSuzu wordmark logo', () => {
   assert.match(html, /<a class="wordmark"[^>]*aria-label="LeoSuzu[^"]*"><svg class="logo"/);
 });
+
+test('div tags are balanced so main and the companion rail stay side by side', () => {
+  assert.equal((html.match(/<div\b/g) || []).length, (html.match(/<\/div>/g) || []).length);
+});

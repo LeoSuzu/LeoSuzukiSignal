@@ -17,67 +17,102 @@
   const mobile = window.matchMedia('(max-width: 980px)');
   const motion = () => !reducedMotion.matches;
 
-  // ---- Instrument graphics: one live chart per section (viewBox 300 x 110) ----
-  const CX = 150, CY = 56;
-  const polar = (r, deg) => [CX + r * Math.cos(deg * Math.PI / 180), CY + r * Math.sin(deg * Math.PI / 180)];
+  // ---- Instrument graphics: one live chart per section (viewBox 300 x 150) ----
+  const CX = 150, CY = 80;
+  const polar = (r, deg, cx = CX, cy = CY) => [cx + r * Math.cos(deg * Math.PI / 180), cy + r * Math.sin(deg * Math.PI / 180)];
   const pts = list => list.map(p => p.map(n => n.toFixed(1)).join(',')).join(' ');
+  const label = (x, y, text, cls = 'ig-text') => `<text class="${cls}" x="${x.toFixed ? x.toFixed(1) : x}" y="${y.toFixed ? y.toFixed(1) : y}">${text}</text>`;
+  const centred = (x, y, text, cls = 'ig-text') => `<text class="${cls}" text-anchor="middle" x="${x.toFixed(1)}" y="${y.toFixed(1)}">${text}</text>`;
   const graphics = {
     signal: () => {
       // Heartbeat trace: a nod to the post-cardiac-surgery monitoring project.
-      let d = 'M0 70';
-      for (let o = 0; o < 450; o += 150) d += `H${o + 40}L${o + 48} 66L${o + 56} 70H${o + 70}L${o + 76} 78L${o + 84} 22L${o + 92} 92L${o + 98} 70H${o + 150}`;
-      return `<path class="ig-soft" d="M0 92H300M0 48H300"/><g class="ig-scroll"><path class="ig-line" d="${d}"/></g>
-        <text class="ig-text-hot" x="10" y="20"><tspan class="ig-beat">♥</tspan> 72 BPM</text><text class="ig-text" x="10" y="31">HR · MOVESENSE · BLE</text>`;
+      let d = 'M0 95';
+      for (let o = 0; o < 450; o += 150) d += `H${o + 40}L${o + 48} 90L${o + 56} 95H${o + 70}L${o + 76} 104L${o + 84} 40L${o + 92} 128L${o + 98} 95H${o + 150}`;
+      return `<path class="ig-soft" d="M0 125H300M0 65H300"/><g class="ig-scroll"><path class="ig-line" d="${d}"/></g>
+        ${label(10, 22, '<tspan class="ig-beat">♥</tspan> 72 BPM', 'ig-text-hot')}${label(10, 34, 'HR · MOVESENSE · BLE')}`;
     },
     education: () => {
-      const bars = [[2019, 22, ''], [2020, 34, 'SASKY'], [2022, 48, ''], [2024, 64, 'TAMK'], [2026, 80, 'B.ENG']];
-      const xs = bars.map((_, i) => 34 + i * 54);
-      return `<path class="ig-soft" d="M14 96H290"/>` +
-        bars.map(([year, h, label], i) => `<rect class="ig-bar ig-grow" style="--i:${i}" x="${xs[i] - 13}" y="${96 - h}" width="26" height="${h}"/>
-          <text class="ig-text" x="${xs[i] - 12}" y="106">${label || year}</text>`).join('') +
-        `<path class="ig-blue ig-draw" d="M${bars.map(([, h], i) => `${xs[i]} ${90 - h}`).join('L')}"/>
-         <text class="ig-text-hot" x="12" y="18">GPA 4.51</text>`;
+      // One bar per year. Blue: SASKY ICT training. Orange: TAMK Bachelor of Engineering.
+      const years = [2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026];
+      const w = 26, gap = 9, x0 = 12, base = 128;
+      const bars = years.map((year, i) => {
+        const x = x0 + i * (w + gap), h = 18 + i * 11, tamk = year >= 2022;
+        return `<rect class="${tamk ? 'ig-bar' : 'ig-bar-blue'} ig-grow" style="--i:${i}" x="${x}" y="${base - h}" width="${w}" height="${h}"/>${centred(x + w / 2, base + 11, String(year).slice(2).padStart(3, "'"))}`;
+      }).join('');
+      return `<path class="ig-soft" d="M8 ${base}H292"/>${bars}
+        <rect class="ig-bar-blue" x="10" y="12" width="8" height="8"/>${label(22, 19, 'SASKY · ICT TRAINING')}
+        <rect class="ig-bar" x="10" y="26" width="8" height="8"/>${label(22, 33, 'TAMK · BACHELOR OF ENGINEERING')}
+        ${label(210, 33, 'GPA 4.51', 'ig-text-hot')}`;
     },
     work: () => {
-      const x = year => 14 + (year - 2004) / 22 * 272;
-      const jobs = [[2004, 52], [2020, 22], [2021, 32], [2024, 40], [2025, 58]];
-      return `<path class="ig-soft" d="M14 82H286"/>` +
-        jobs.map(([year, h], i) => `<path class="ig-line ig-draw" d="M${x(year)} 82V${82 - h}"/><circle class="ig-dot ig-pop" style="--i:${i}" cx="${x(year)}" cy="${82 - h}" r="3.6"/>`).join('') +
-        `<circle class="ig-dot-blue ig-travel" style="--dx:272px" cx="14" cy="82" r="3"/>
-         <text class="ig-text" x="10" y="98">2004 · FINDACO</text><text class="ig-text" x="214" y="98">2026 · NOW</text>
-         <text class="ig-text-hot" x="10" y="18">22 YRS IN OPERATION</text>`;
+      // 2004 to now: the company runs the whole time, the service-sector years in blue,
+      // other businesses dashed, and the software jobs on top.
+      const x = year => 14 + (year - 2004) / 22.5 * 274;
+      const lanes = { findaco: 50, service: 78, other: 100, software: 122 };
+      // Service sector: one 15-year band, five markers = five restaurants (count, not dates).
+      const software = [[2020.8, 2021.1], [2021.2, 2022], [2024.4, 2024.8], [2025.8, 2026.4], [2026.8, 2026.95]];
+      const serviceEnd = x(2019);
+      return `${label(10, 18, 'FINDACO LTD · CEO &amp; OWNER SINCE 2004', 'ig-text-hot')}
+        <path class="ig-line ig-draw" d="M${x(2004)} ${lanes.findaco}H${x(2026.9)}"/>${label(10, lanes.findaco - 6, 'COMPANY')}
+        <path class="ig-blue ig-band ig-draw" d="M${x(2004)} ${lanes.service}H${serviceEnd}"/>
+        ${[0, 1, 2, 3, 4].map(i => `<circle class="ig-dot-blue ig-pop" style="--i:${i}" cx="${(x(2004) + 12 + i * (serviceEnd - x(2004) - 24) / 4).toFixed(1)}" cy="${lanes.service}" r="3.4"/>`).join('')}
+        ${label(10, lanes.service - 9, 'SERVICE SECTOR · 15 YRS · 5 RESTAURANTS', 'ig-text-blue')}
+        ${label(serviceEnd + 6, lanes.service + 3, 'PEAK 27 STAFF', 'ig-text-blue')}
+        <path class="ig-soft ig-dash" d="M${x(2004)} ${lanes.other}H${x(2026.9)}"/>${label(10, lanes.other - 4, 'TRANSLATION · IMPORT · EXPORT · CAR RENTAL')}
+        ${software.map(([a, b], i) => `<path class="ig-line ig-thick" d="M${x(a)} ${lanes.software}H${x(b)}"/><circle class="ig-dot ig-pop" style="--i:${i}" cx="${x(b)}" cy="${lanes.software}" r="2.6"/>`).join('')}
+        ${label(10, lanes.software - 4, 'SOFTWARE')}
+        <circle class="ig-dot ig-travel" style="--dx:${(x(2026.9) - x(2004)).toFixed(0)}px" cx="${x(2004)}" cy="${lanes.findaco}" r="3"/>
+        ${label(x(2004), 144, '2004')}${label(x(2010) - 8, 144, '2010')}${label(x(2015) - 8, 144, '2015')}${label(x(2020) - 8, 144, '2020')}${label(x(2026.9) - 16, 144, 'NOW')}`;
     },
     skills: () => {
-      const axes = [['PROG', .95], ['WEB', .8], ['ANDROID', .86], ['DATA', .7], ['AI/TOOLS', .92]];
-      const angle = i => -90 + i * 72;
-      const ring = k => pts(axes.map((_, i) => polar(44 * k, angle(i))));
-      const shape = axes.map(([, v], i) => polar(44 * v, angle(i)));
-      return [1 / 3, 2 / 3, 1].map(k => `<polygon class="ig-soft" points="${ring(k)}"/>`).join('') +
-        axes.map((_, i) => `<path class="ig-soft" d="M${CX} ${CY}L${pts([polar(44, angle(i))])}"/>`).join('') +
-        `<g class="ig-spin"><path class="ig-blue" d="M${CX} ${CY}H${CX + 46}" opacity=".7"/></g>
+      // Radar: nothing at the maximum, there is always more to learn.
+      const axes = [['AI/TOOLS', .86], ['CLOUD', .62], ['MOBILE', .76], ['DATA', .64], ['PROGRAMMING', .82], ['EMBEDDED', .7]];
+      const R = 52, step = 360 / axes.length;
+      const angle = i => -90 + i * step;
+      const ring = k => pts(axes.map((_, i) => polar(R * k, angle(i))));
+      const shape = axes.map(([, v], i) => polar(R * v, angle(i)));
+      return [.25, .5, .75, 1].map(k => `<polygon class="ig-soft" points="${ring(k)}"/>`).join('') +
+        axes.map((_, i) => `<path class="ig-soft" d="M${CX} ${CY}L${pts([polar(R, angle(i))])}"/>`).join('') +
+        `<g class="ig-spin"><path class="ig-blue" d="M${CX} ${CY}H${CX + R + 2}" opacity=".7"/></g>
          <polygon class="ig-area ig-scale" points="${pts(shape)}"/>` +
-        shape.map(([px, py], i) => `<circle class="ig-dot ig-pop" style="--i:${i}" cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="2.6"/>`).join('') +
-        axes.map(([name], i) => { const [lx, ly] = polar(53, angle(i)); return `<text class="ig-text" x="${(lx - name.length * 2.2).toFixed(1)}" y="${(ly + 2.5).toFixed(1)}">${name}</text>`; }).join('');
+        shape.map(([px, py], i) => `<circle class="ig-dot ig-pop" style="--i:${i}" cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="2.8"/>`).join('') +
+        axes.map(([name], i) => { const [lx, ly] = polar(R + 11, angle(i)); return centred(lx, ly + 3, name); }).join('') +
+        label(10, 18, 'SELF-SCAN', 'ig-text-hot') + label(10, 30, 'ALWAYS LEARNING');
     },
     projects: () => {
-      // Radar scope: 11 contacts, each flashing as the sweep passes over it.
-      const blips = Array.from({ length: 11 }, (_, k) => { const a = (k * 360 / 11 + (k * 37) % 19) % 360; return [a, 14 + (k * 13) % 31]; });
-      return [16, 32, 48].map(r => `<circle class="ig-soft" cx="${CX}" cy="${CY}" r="${r}"/>`).join('') +
-        `<path class="ig-soft" d="M${CX - 50} ${CY}H${CX + 50}M${CX} ${CY - 50}V${CY + 50}"/>
-         <g class="ig-spin"><path d="M${CX} ${CY}L${CX + 48} ${CY}A48 48 0 0 0 ${pts([polar(48, -35)])}Z" fill="#d977571f"/><path class="ig-line" d="M${CX} ${CY}H${CX + 48}"/></g>` +
-        blips.map(([a, r], k) => { const [bx, by] = polar(r, a); return `<circle class="${k ? 'ig-dot' : 'ig-dot-blue'} ig-blip" style="--d:${(a / 360 * 3.2).toFixed(2)}s" cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="${k ? 2.4 : 3.6}"/>`; }).join('') +
-        `<text class="ig-text-hot" x="10" y="18">11 CONTACTS</text><text class="ig-text" x="10" y="29">PRIORITY: HEALTH TECH</text>`;
+      // Radar scope split into project areas. Blips flash as the sweep passes them.
+      const areas = [['FRONTEND', 3], ['BACKEND', 3], ['MOBILE', 3], ['EMBEDDED', 3], ['DATA/ML', 2], ['AI &amp; AUTO', 3]];
+      const R = 56, step = 360 / areas.length;
+      let blips = '';
+      areas.forEach(([, n], a) => {
+        for (let k = 0; k < n; k++) {
+          const deg = -90 + a * step + 12 + k * (step - 24) / Math.max(1, n - 1);
+          const r = 18 + ((a * 7 + k * 13) % 34);
+          const [bx, by] = polar(r, deg);
+          const delay = (((deg + 360) % 360) / 360 * 3.2).toFixed(2);
+          blips += `<circle class="ig-dot ig-blip" style="--d:${delay}s" cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="2.4"/>`;
+        }
+      });
+      return [R / 3, 2 * R / 3, R].map(r => `<circle class="ig-soft" cx="${CX}" cy="${CY}" r="${r.toFixed(1)}"/>`).join('') +
+        areas.map((_, i) => `<path class="ig-soft" d="M${CX} ${CY}L${pts([polar(R, -90 + i * step)])}"/>`).join('') +
+        `<g class="ig-spin"><path d="M${CX} ${CY}L${CX + R} ${CY}A${R} ${R} 0 0 0 ${pts([polar(R, -35)])}Z" fill="#d977571f"/><path class="ig-line" d="M${CX} ${CY}H${CX + R}"/></g>` +
+        blips +
+        areas.map(([name], i) => { const [lx, ly] = polar(R + 12, -90 + i * step + step / 2); return centred(lx, ly + 3, name); }).join('') +
+        label(10, 18, 'PROJECT AREAS', 'ig-text-hot');
     },
     outside: () => {
-      const route = 'M0 92C40 70 70 58 100 72S160 96 200 70S262 42 300 58';
-      const rider = motion() ? `<circle class="ig-dot-blue" r="3.2"><animateMotion dur="7s" repeatCount="indefinite" path="${route}"/></circle>` : '<circle class="ig-dot-blue" cx="100" cy="72" r="3.2"/>';
-      return `<path class="ig-soft" d="M0 100C60 86 110 96 160 84S250 78 300 86"/><path class="ig-line ig-draw" d="${route}"/>
-        <circle class="ig-soft" cx="252" cy="24" r="9"/><circle class="ig-line ig-pulse" cx="252" cy="24" r="12"/>${rider}
-        <text class="ig-text-hot" x="10" y="18">ROUTE: CURIOSITY</text><text class="ig-text" x="10" y="29">BIKE · TRAVEL · ANIME</text>`;
+      // A bike ride past everything that happens away from the keyboard.
+      const route = 'M0 118C40 90 70 76 100 92S160 124 200 92S262 58 300 76';
+      const stops = ["COOK", "TRAVEL", "FIX", "CYCLE", "HOST", "ANIME"];
+      const rider = motion() ? `<circle class="ig-dot-blue" r="3.4"><animateMotion dur="8s" repeatCount="indefinite" path="${route}"/></circle>` : '<circle class="ig-dot-blue" cx="100" cy="92" r="3.4"/>';
+      return `<path class="ig-soft" d="M0 135C60 120 110 130 160 118S250 112 300 120"/><path class="ig-line ig-draw" d="${route}"/>
+        <circle class="ig-soft" cx="262" cy="30" r="10"/><circle class="ig-line ig-pulse" cx="262" cy="30" r="13"/>${rider}
+        <g class="ig-stops">${stops.map((name, i) => `<circle class="ig-dot ig-pop" style="--i:${i}" r="2.6"/><text class="ig-text" text-anchor="middle">${name}</text>`).join('')}</g>
+        ${label(10, 18, 'LEISURE MODE', 'ig-text-hot')}${label(10, 30, 'SUMMER ROUTE · TAMPERE')}`;
     },
-    contact: () => [0, 1, 2].map(i => `<circle class="ig-line ig-pulse" style="--i:${i}" cx="${CX}" cy="${CY}" r="30"/>`).join('') +
-      `<rect class="ig-line ig-draw" x="${CX - 24}" y="${CY - 15}" width="48" height="30" rx="2"/><path class="ig-line ig-draw" d="M${CX - 24} ${CY - 15}L${CX} ${CY + 3}L${CX + 24} ${CY - 15}"/>
-       <text class="ig-text-hot" x="10" y="18">TX READY</text><text class="ig-text" x="10" y="29">CHANNEL OPEN</text>`,
+    contact: () => [0, 1, 2].map(i => `<circle class="ig-line ig-pulse" style="--i:${i}" cx="${CX}" cy="${CY}" r="38"/>`).join('') +
+      `<rect class="ig-line ig-draw" x="${CX - 28}" y="${CY - 18}" width="56" height="36" rx="2"/><path class="ig-line ig-draw" d="M${CX - 28} ${CY - 18}L${CX} ${CY + 4}L${CX + 28} ${CY - 18}"/>
+       ${label(10, 18, 'TX READY', 'ig-text-hot')}${label(10, 30, 'CHANNEL OPEN')}`,
   };
   const codes = { signal: 'INTRO', education: 'EDU', work: 'OPS', skills: 'SYS', projects: 'RDR', outside: 'OFF', contact: 'COM' };
 
@@ -102,6 +137,7 @@
 
   let active = null;
   let frame = null;
+  let syncHuds = () => {};
   function setActive(section) {
     if (active === section) return;
     active = section;
@@ -111,7 +147,23 @@
     caption.textContent = section.dataset.caption;
     instrument.dataset.graphic = graphic;
     svg.innerHTML = graphics[graphic]();
-    readout.textContent = `${String(sections.indexOf(section) + 1).padStart(2, '0')}/${String(sections.length).padStart(2, '0')} · ${codes[graphic]}`;
+    // Pin the hobby stops exactly onto the bike route.
+    const stops = svg.querySelector('.ig-stops');
+    const route = svg.querySelector('.ig-draw');
+    if (stops && route && route.getTotalLength) {
+      const dots = stops.querySelectorAll('circle');
+      const names = stops.querySelectorAll('text');
+      const length = route.getTotalLength();
+      dots.forEach((dot, i) => {
+        const point = route.getPointAtLength(length * (0.07 + i * 0.172));
+        const above = i % 2 === 0;
+        dot.setAttribute('cx', point.x.toFixed(1));
+        dot.setAttribute('cy', point.y.toFixed(1));
+        names[i].setAttribute('x', point.x.toFixed(1));
+        names[i].setAttribute('y', (point.y + (above ? -8 : 15)).toFixed(1));
+      });
+    }
+    readout.textContent = codes[graphic];
     instrument.classList.remove('changed');
     if (motion()) {
       void instrument.offsetWidth;
@@ -121,6 +173,7 @@
       if (link.hash === `#${section.id}`) link.setAttribute('aria-current', 'location');
       else link.removeAttribute('aria-current');
     }
+    syncHuds();
   }
 
   function updateReading() {
@@ -183,20 +236,26 @@
     }, { threshold: .08 });
     document.querySelectorAll('.reveal').forEach(element => observer.observe(element));
 
-    // Section HUDs: stay in standby until their section arrives, then boot and type line by line.
-    // A hidden copy of each line keeps the window at its final size, so nothing jumps while typing.
+    // Section HUDs: boot and type line by line while their section is the active one and the
+    // window is on screen; close again when the reader moves to another section, so they
+    // reboot on return. A hidden copy of each line keeps the window at its final size.
+    const huds = [...document.querySelectorAll('.hud')];
+    const visible = new Set();
     const bootHud = hud => {
+      const token = (hud.token = (hud.token || 0) + 1);
       hud.classList.remove('standby');
       hud.classList.add('online');
       const lines = [...hud.querySelectorAll('.hud-live')];
       let n = 0;
       const next = () => {
+        if (hud.token !== token) return;
         const live = lines[n++];
         if (!live) return;
         const text = live.dataset.text;
         let i = 0;
         live.classList.add('typing');
         const step = () => {
+          if (hud.token !== token) return;
           live.textContent = text.slice(0, ++i);
           if (i < text.length) setTimeout(step, 16);
           else { live.classList.remove('typing'); setTimeout(next, 160); }
@@ -205,15 +264,24 @@
       };
       setTimeout(next, 650);
     };
+    const closeHud = hud => {
+      hud.token = (hud.token || 0) + 1;
+      hud.classList.remove('online');
+      hud.classList.add('standby');
+      hud.querySelectorAll('.hud-live').forEach(live => { live.textContent = ''; live.classList.remove('typing'); });
+    };
+    syncHuds = () => {
+      for (const hud of huds) {
+        const current = hud.closest('[data-label]') === active;
+        if (current && visible.has(hud) && !hud.classList.contains('online')) bootHud(hud);
+        else if (!current && hud.classList.contains('online')) closeHud(hud);
+      }
+    };
     const hudObserver = new IntersectionObserver(entries => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          hudObserver.unobserve(entry.target);
-          bootHud(entry.target);
-        }
-      });
+      entries.forEach(entry => (entry.isIntersecting ? visible.add(entry.target) : visible.delete(entry.target)));
+      syncHuds();
     }, { threshold: .35 });
-    document.querySelectorAll('.hud').forEach(hud => {
+    huds.forEach(hud => {
       hud.querySelectorAll('.hud-body p').forEach(p => {
         const text = p.textContent;
         const ghost = document.createElement('span');
