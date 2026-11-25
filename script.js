@@ -45,24 +45,25 @@
         ${label(210, 33, 'GPA 4.51', 'ig-text-hot')}`;
     },
     work: () => {
-      // 2004 to now: the company runs the whole time, the service-sector years in blue,
-      // other businesses dashed, and the software jobs on top.
+      // 2004 to now with no empty years: the company runs the whole time, 15 years of service
+      // sector work, then studies and software jobs, with other businesses alongside.
       const x = year => 14 + (year - 2004) / 22.5 * 274;
-      const lanes = { findaco: 50, service: 78, other: 100, software: 122 };
-      // Service sector: one 15-year band, five markers = five restaurants (count, not dates).
+      const end = x(2026.9);
+      const lanes = { findaco: 34, service: 56, studies: 78, software: 100, other: 121 };
+      const studies = [[2019.6, 2022.05, 'SASKY'], [2022.6, 2026.45, 'TAMK']];
       const software = [[2020.8, 2021.1], [2021.2, 2022], [2024.4, 2024.8], [2025.8, 2026.4], [2026.8, 2026.95]];
-      const serviceEnd = x(2019);
-      return `${label(10, 18, 'FINDACO LTD · CEO &amp; OWNER SINCE 2004', 'ig-text-hot')}
-        <path class="ig-line ig-draw" d="M${x(2004)} ${lanes.findaco}H${x(2026.9)}"/>${label(10, lanes.findaco - 6, 'COMPANY')}
-        <path class="ig-blue ig-band ig-draw" d="M${x(2004)} ${lanes.service}H${serviceEnd}"/>
-        ${[0, 1, 2, 3, 4].map(i => `<circle class="ig-dot-blue ig-pop" style="--i:${i}" cx="${(x(2004) + 12 + i * (serviceEnd - x(2004) - 24) / 4).toFixed(1)}" cy="${lanes.service}" r="3.4"/>`).join('')}
-        ${label(10, lanes.service - 9, 'SERVICE SECTOR · 15 YRS · 5 RESTAURANTS', 'ig-text-blue')}
-        ${label(serviceEnd + 6, lanes.service + 3, 'PEAK 27 STAFF', 'ig-text-blue')}
-        <path class="ig-soft ig-dash" d="M${x(2004)} ${lanes.other}H${x(2026.9)}"/>${label(10, lanes.other - 4, 'TRANSLATION · IMPORT · EXPORT · CAR RENTAL')}
+      return `${label(10, 14, 'FINDACO LTD · CEO &amp; OWNER · 2004 → NOW', 'ig-text-hot')}
+        <path class="ig-line ig-thick ig-draw" d="M${x(2004)} ${lanes.findaco}H${end}"/>${label(10, lanes.findaco - 6, 'COMPANY')}
+        <circle class="ig-dot ig-pop" style="--i:2" cx="${x(2018.5)}" cy="${lanes.findaco}" r="3.6"/>${label(x(2018.5) + 6, lanes.findaco - 6, 'REVENUE €708K (2018)', 'ig-text-hot')}
+        <path class="ig-blue ig-band ig-draw" d="M${x(2004)} ${lanes.service}H${x(2019)}"/>
+        ${label(10, lanes.service - 7, 'SERVICE SECTOR · 15 YRS · UP TO 27 STAFF', 'ig-text-blue')}
+        ${studies.map(([a, b, name], i) => `<path class="ig-blue ig-thick" d="M${x(a)} ${lanes.studies}H${x(b)}"/>${centred((x(a) + x(b)) / 2, lanes.studies + 11, name)}<circle class="ig-dot-blue ig-pop" style="--i:${i + 1}" cx="${x(b)}" cy="${lanes.studies}" r="2.6"/>`).join('')}
+        ${label(10, lanes.studies - 5, 'STUDIES')}
         ${software.map(([a, b], i) => `<path class="ig-line ig-thick" d="M${x(a)} ${lanes.software}H${x(b)}"/><circle class="ig-dot ig-pop" style="--i:${i}" cx="${x(b)}" cy="${lanes.software}" r="2.6"/>`).join('')}
-        ${label(10, lanes.software - 4, 'SOFTWARE')}
-        <circle class="ig-dot ig-travel" style="--dx:${(x(2026.9) - x(2004)).toFixed(0)}px" cx="${x(2004)}" cy="${lanes.findaco}" r="3"/>
-        ${label(x(2004), 144, '2004')}${label(x(2010) - 8, 144, '2010')}${label(x(2015) - 8, 144, '2015')}${label(x(2020) - 8, 144, '2020')}${label(x(2026.9) - 16, 144, 'NOW')}`;
+        ${label(10, lanes.software - 5, 'SOFTWARE JOBS')}
+        <path class="ig-soft ig-dash" d="M${x(2004)} ${lanes.other}H${end}"/>${label(10, lanes.other - 5, 'TRANSLATION · IMPORT · EXPORT · CAR RENTAL')}
+        <circle class="ig-dot ig-travel" style="--dx:${(end - x(2004)).toFixed(0)}px" cx="${x(2004)}" cy="${lanes.findaco}" r="3"/>
+        ${label(x(2004), 144, '2004')}${label(x(2010) - 8, 144, '2010')}${label(x(2015) - 8, 144, '2015')}${label(x(2020) - 8, 144, '2020')}${label(end - 16, 144, 'NOW')}`;
     },
     skills: () => {
       // Radar: nothing at the maximum, there is always more to learn.
