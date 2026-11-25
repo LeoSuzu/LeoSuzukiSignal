@@ -60,7 +60,7 @@ try {
   }
   const plain = await browser.newPage({ javaScriptEnabled: false });
   await plain.goto(url);
-  await plain.locator('details summary').first().click();
+  await plain.locator('details summary').first().evaluate(node => node.click()); // direct click: section snap would keep moving the target
   assert.equal(await plain.locator('details[open]').count(), 1);
   await plain.close();
   assert.deepEqual(errors, []);

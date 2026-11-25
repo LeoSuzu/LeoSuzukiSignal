@@ -74,32 +74,40 @@
       const shape = axes.map(([, v], i) => polar(R * v, angle(i)));
       return [.25, .5, .75, 1].map(k => `<polygon class="ig-soft" points="${ring(k)}"/>`).join('') +
         axes.map((_, i) => `<path class="ig-soft" d="M${CX} ${CY}L${pts([polar(R, angle(i))])}"/>`).join('') +
-        `<g class="ig-spin"><path class="ig-blue" d="M${CX} ${CY}H${CX + R + 2}" opacity=".7"/></g>
+        `<g class="ig-spin" style="transform-origin:${CX}px ${CY}px"><path class="ig-blue" d="M${CX} ${CY}H${CX + R + 2}" opacity=".7"/></g>
          <polygon class="ig-area ig-scale" points="${pts(shape)}"/>` +
         shape.map(([px, py], i) => `<circle class="ig-dot ig-pop" style="--i:${i}" cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="2.8"/>`).join('') +
         axes.map(([name], i) => { const [lx, ly] = polar(R + 11, angle(i)); return centred(lx, ly + 3, name); }).join('') +
         label(10, 18, 'SELF-SCAN', 'ig-text-hot') + label(10, 30, 'ALWAYS LEARNING');
     },
     projects: () => {
-      // Radar scope split into project areas. Blips flash as the sweep passes them.
-      const areas = [['FRONTEND', 3], ['BACKEND', 3], ['MOBILE', 3], ['EMBEDDED', 3], ['DATA/ML', 2], ['AI &amp; AUTO', 3]];
-      const R = 56, step = 360 / areas.length;
+      // Radar scope on the right, colour-coded list of project areas on the left.
+      // Each area has its own colour; its blips are scattered inside its sector.
+      const areas = [
+        ['Frontend', '#d97757', 4], ['Backend', '#4d9fff', 3], ['Mobile', '#5fd39a', 4],
+        ['Embedded &amp; IoT', '#f2c94c', 3], ['Data / ML', '#b58cff', 3], ['AI &amp; automation', '#ff7aa8', 4],
+      ];
+      const cx = 214, cy = 80, R = 60, step = 360 / areas.length;
+      let seed = 7;
+      const rand = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280);
       let blips = '';
-      areas.forEach(([, n], a) => {
+      areas.forEach(([, color, n], a) => {
         for (let k = 0; k < n; k++) {
-          const deg = -90 + a * step + 12 + k * (step - 24) / Math.max(1, n - 1);
-          const r = 18 + ((a * 7 + k * 13) % 34);
-          const [bx, by] = polar(r, deg);
+          const deg = -90 + a * step + 6 + rand() * (step - 12);
+          const r = 12 + rand() * (R - 18);
+          const [bx, by] = polar(r, deg, cx, cy);
           const delay = (((deg + 360) % 360) / 360 * 3.2).toFixed(2);
-          blips += `<circle class="ig-dot ig-blip" style="--d:${delay}s" cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="2.4"/>`;
+          blips += `<circle class="ig-blip" style="--d:${delay}s;fill:${color}" cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="2.6"/>`;
         }
       });
-      return [R / 3, 2 * R / 3, R].map(r => `<circle class="ig-soft" cx="${CX}" cy="${CY}" r="${r.toFixed(1)}"/>`).join('') +
-        areas.map((_, i) => `<path class="ig-soft" d="M${CX} ${CY}L${pts([polar(R, -90 + i * step)])}"/>`).join('') +
-        `<g class="ig-spin"><path d="M${CX} ${CY}L${CX + R} ${CY}A${R} ${R} 0 0 0 ${pts([polar(R, -35)])}Z" fill="#d977571f"/><path class="ig-line" d="M${CX} ${CY}H${CX + R}"/></g>` +
-        blips +
-        areas.map(([name], i) => { const [lx, ly] = polar(R + 12, -90 + i * step + step / 2); return centred(lx, ly + 3, name); }).join('') +
-        label(10, 18, 'PROJECT AREAS', 'ig-text-hot');
+      const legend = areas.map(([name, color], i) => {
+        const y = 40 + i * 17;
+        return `<rect x="10" y="${y - 7}" width="8" height="8" rx="1.5" style="fill:${color}"/><text class="ig-text ig-legend" x="24" y="${y}" style="fill:${color}">${name.toUpperCase()}</text>`;
+      }).join('');
+      return [R / 3, 2 * R / 3, R].map(r => `<circle class="ig-soft" cx="${cx}" cy="${cy}" r="${r.toFixed(1)}"/>`).join('') +
+        areas.map((_, i) => `<path class="ig-soft" d="M${cx} ${cy}L${pts([polar(R, -90 + i * step, cx, cy)])}"/>`).join('') +
+        `<g class="ig-spin" style="transform-origin:${cx}px ${cy}px"><path d="M${cx} ${cy}L${cx + R} ${cy}A${R} ${R} 0 0 0 ${pts([polar(R, -35, cx, cy)])}Z" fill="#d977571f"/><path class="ig-line" d="M${cx} ${cy}H${cx + R}"/></g>` +
+        blips + legend + label(10, 18, 'PROJECT AREAS', 'ig-text-hot');
     },
     outside: () => {
       // A bike ride past everything that happens away from the keyboard.

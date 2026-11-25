@@ -7,7 +7,7 @@
   --body: "Avenir Next", "Segoe UI", sans-serif;
   --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
   --rail-width: 330px; --page-width: 1460px; --gutter: clamp(24px, 4.5vw, 76px);
-  --section-space: 110px; --radius: 3px; --motion: 650ms; --parallax: 0px;
+  --section-space: 150px; --radius: 3px; --motion: 650ms; --parallax: 0px;
 }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; scroll-padding-top: 44px; }
@@ -313,7 +313,7 @@ progress::-moz-progress-bar { background: var(--blue); }
 .ig-pop { transform-box: fill-box; transform-origin: center; animation: ig-pop .5s cubic-bezier(.3, 1.6, .5, 1) both; animation-delay: calc(var(--i, 0) * 160ms + .3s); }
 .ig-scale { transform-box: fill-box; transform-origin: center; animation: ig-scale 1s cubic-bezier(.2, .8, .2, 1) both; }
 .ig-pulse { transform-box: fill-box; transform-origin: center; animation: ig-pulse 2.4s ease-out infinite; animation-delay: calc(var(--i, 0) * .8s); }
-.ig-spin { transform-origin: 150px 56px; animation: ig-spin 3.2s linear infinite; }
+.ig-spin { animation: ig-spin 3.2s linear infinite; }
 .ig-blip { animation: ig-blip 3.2s linear infinite both; animation-delay: var(--d, 0s); }
 .ig-travel { animation: ig-travel 3.5s ease-in-out infinite alternate; }
 .ig-beat { animation: typed-blink .9s steps(1) infinite; }
@@ -339,3 +339,14 @@ progress::-moz-progress-bar { background: var(--blue); }
 .ig-text { font-size: 7.5px; }
 .outside-copy p { margin-bottom: 14px; }
 .outside-copy strong { color: var(--orange); font-weight: 600; }
+
+/* Round 4: project legend, and sections that settle into place on desktop. */
+.ig-legend { font-weight: 600; letter-spacing: .05em; }
+@media (min-width: 981px) {
+  /* Proximity snap: a scroll that ends near a section start settles on it, so the HUD
+     and companion text get a moment to load instead of short sections flying past. */
+  html { scroll-snap-type: y proximity; }
+  main > section, main > footer { scroll-snap-align: start; scroll-margin-top: 12px; }
+  .content-section { min-height: min(760px, 88svh); }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-snap-type: none; } }
