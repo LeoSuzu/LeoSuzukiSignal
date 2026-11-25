@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { mkdir } from 'node:fs/promises';
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || 'playwright');
-const browser = await chromium.launch({ headless: true });
+const browser = await chromium.launch({ headless: true, channel: process.env.PLAYWRIGHT_CHANNEL || undefined });
 const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
 const errors = [];
 page.on('pageerror', error => errors.push(error.message));
@@ -21,7 +21,7 @@ try {
     await page.waitForFunction(expected => document.getElementById('terminal-message').textContent === expected, section.message);
     assert.equal(await page.locator('.section-nav [aria-current]').getAttribute('href'), `#${section.id}`);
     assert.equal(await page.locator('#terminal-command').textContent(), `> reading / ${section.label}`);
-    shapes.add(await page.locator('#instrument-path').getAttribute('d'));
+    shapes.add(await page.locator('#instrument').getAttribute('data-graphic'));
     const rail = await page.locator('.terminal').boundingBox();
     assert.ok(rail.y >= 0 && rail.y + rail.height <= 1000, 'Companion stays in viewport');
   }
@@ -37,7 +37,7 @@ try {
   const range = await page.request.get(`${url}/assets/project_samples/PatientMonitor/PatientMonitorComp.mp4`, { headers: { Range: 'bytes=0-127' } });
   assert.equal(range.status(), 206);
   assert.equal((await range.body()).length, 128);
-  assert.equal((await page.request.get(`${url}/assets/CV/CV_LeoSuzu.pdf`)).status(), 200);
+  assert.equal((await page.request.get(`${url}/assets/CV/CV_LeoSuzu_EN.pdf`)).status(), 200);
   for (const width of [320, 390, 768, 1024]) {
     await page.setViewportSize({ width, height: 844 });
     await page.goto(url);
@@ -64,5 +64,5 @@ try {
   assert.equal(await plain.locator('details[open]').count(), 1);
   await plain.close();
   assert.deepEqual(errors, []);
-  console.log('Browser checks passed: 7 contextual notes and graphics, sticky panel, 8 keyboard disclosures, 4 responsive widths, mobile close/reopen, reduced motion, no-JS disclosure, CV and video ranges.');
+  console.log('Browser checks passed: 7 contextual notes and graphics, sticky panel, 11 keyboard disclosures, 6 section HUDs, 4 responsive widths, mobile close/reopen, reduced motion, no-JS disclosure, CV and video ranges.');
 } finally { await browser.close(); }

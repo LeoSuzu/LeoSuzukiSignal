@@ -27,7 +27,7 @@ Each build writes `.mp4` (1080p H.264 + AAC), `.vtt` (English captions) and `.jp
 ## Build
 
 ```sh
-cd /Users/LeMac/AIOS/LeProjects/Websites/LeoSuzukiSignal/video-src
+cd video-src
 npm install
 node build.mjs aios
 ```

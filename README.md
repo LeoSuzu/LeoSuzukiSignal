@@ -1,60 +1,68 @@
-# Leo Suzuki Signal
+# LeoSuzu — portfolio site
 
-English portfolio/CV built with HTML, CSS and JavaScript. Read [SITE_PLAN.md](SITE_PLAN.md)
-first when continuing development. The source content and media come from Leo’s existing
-CV site. The original `MyCVSite` directory is not modified.
+Source of [leosuzu.com](https://leosuzu.com/): the English portfolio and CV of Leo Suzuki,
+software developer and IT engineer in Tampere, Finland. Plain HTML, CSS and JavaScript —
+no framework, no runtime dependencies.
+
+_Last updated: 25 November 2026._
+
+## What's on the page
+
+- **Introduction** with a typed status line, CV buttons (English and Finnish) and links.
+- **Education, Work experience, Skills, Projects, Outside the screen, Contact** — each content
+  section has a spaceship-style **HUD transmission window** that boots and types its lines
+  when the section scrolls into view.
+- **Reading companion** (right rail on desktop, bottom bar on mobile): the message for the
+  current section types in chat style, and a **live instrument chart** changes per section —
+  heartbeat trace, education bars, career timeline, skills radar, project radar scope,
+  cycling route and a broadcast pulse.
+- **11 projects** as native `<details>` disclosures with screenshots, narrated intro videos
+  and demos.
+
+Theme: Claude orange (`--orange`) for text accents and buttons, electric blue (`--blue`) for
+status elements. Everything works without JavaScript, and `prefers-reduced-motion` turns
+off typing and animation.
+
+## Files
+
+| Path | Purpose |
+|---|---|
+| `index.html` | All content. Each section has `data-label`, `data-message`, `data-graphic` and `data-caption` for the companion. |
+| `style.css` | Theme tokens in `:root`, layout, logo, HUD windows, instrument charts, responsive rules. |
+| `script.js` | Active section, chat-style typing, per-section charts, HUD boot sequence, typed intro line. |
+| `assets/` | CVs, photos, project images and videos — only files the page uses. |
+| `video-src/` | Sources for the narrated project intro videos (not deployed; see its README). |
+| `scripts/` | `build.mjs` copies only the files `index.html` references into `dist/`; `serve.mjs` is the local server. |
+| `tests/` | `site.test.mjs` (structure and assets) and the optional `browser.mjs` (Playwright). |
+| `wrangler.jsonc` | Cloudflare deployment config — serves `dist/`. |
 
 ## Local preview
 
 Node.js 22 or newer; no package installation is needed.
 
 ```sh
-npm start
-```
-
-Open http://localhost:4173. To validate and preview the deployment artifact:
-
-```sh
+npm start            # http://localhost:4173
 npm test
 npm run build
-npm run preview
+npm run preview      # serves dist/ (use PORT=4174 if 4173 is busy)
 ```
 
-Stop the first server before starting the preview, or use `PORT=4174 npm run preview`.
-The preview server supports byte ranges for seeking in project videos.
+The preview server supports byte ranges so project videos can seek.
 
-## Maintenance
+Optional browser check (Playwright installed elsewhere): start the preview, then
 
-- `index.html`: content, links, native project disclosures and terminal summaries.
-  Each main section has `data-label`, `data-message`, `data-graphic` and `data-caption`.
-- `style.css`: theme tokens in `:root`, layout, responsive behaviour and motion.
-- `script.js`: active section, progress, contextual SVG and mobile companion controls.
-- `assets/`: supplied CV, photographs and project media.
-- `scripts/build.mjs`: copies only the referenced public files into `dist/`.
-- `css/` and `js/`: preserved legacy source, not loaded or published by this version.
+```sh
+PLAYWRIGHT_MODULE=/path/to/playwright/index.mjs PLAYWRIGHT_CHANNEL=chrome node tests/browser.mjs
+```
 
-The companion is a curated reading guide, not a live chatbot. Its text and illustrative
-graphics follow the current section. Project content and navigation also work without
-JavaScript. Reduced-motion preferences disable continuous motion and entrance effects.
-Videos load on demand and pause when their project is closed.
+`PLAYWRIGHT_CHANNEL=chrome` uses the installed Google Chrome instead of a downloaded
+Playwright browser. Screenshots go to the ignored `test-results/` directory.
 
-An optional browser check is available in `tests/browser.mjs`. With Playwright
-and its Chromium browser already installed, start the preview and run
-`node tests/browser.mjs`. For an installation outside this directory, set
-`PLAYWRIGHT_MODULE` to its absolute `playwright/index.mjs` path. Screenshots are
-saved to the ignored `test-results/` directory.
+## Deploy
 
-## GitHub Pages
+```sh
+rm -rf dist && npm run build
+npx wrangler deploy
+```
 
-This directory is prepared to become a separate repository. Nothing has been published.
-Put its contents at the root of the new repository, use the `main` branch and select
-**Settings → Pages → Source → GitHub Actions**. The included workflow validates,
-builds and deploys `dist/` on pushes to `main` or manual runs.
-
-All local links are relative, so a project URL such as
-`https://<username>.github.io/LeoSuzukiSignal/` works without changing asset paths.
-No secrets, environment configuration or paid services are required.
-
-The build preserves existing files in `dist/`; for a fresh deployment artifact use a
-fresh checkout, as the GitHub workflow does. When removing old public assets locally,
-remove the corresponding generated files from `dist/` as well.
+Build into a fresh `dist/` so removed assets are not published again.

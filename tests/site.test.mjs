@@ -25,3 +25,17 @@ test('all eleven projects are readable through native disclosures', () => {
   assert.equal((html.match(/<details\b/g) || []).length, 11);
   assert.equal((html.match(/<summary\b/g) || []).length, 11);
 });
+
+test('every content section after the introduction has a HUD transmission window', () => {
+  assert.equal((html.match(/<div class="hud"/g) || []).length, 6);
+});
+
+test('no outdated "freshly graduated" wording or legacy sources remain', () => {
+  const script = readFileSync(resolve(root, 'script.js'), 'utf8');
+  for (const text of [html, script]) assert.doesNotMatch(text, /freshly graduated/i);
+  for (const legacy of ['css', 'js', 'SITE_PLAN.md', 'IMPLEMENTATION.md']) assert.ok(!existsSync(resolve(root, legacy)), `${legacy} should be removed`);
+});
+
+test('header uses the LeoSuzu wordmark logo', () => {
+  assert.match(html, /<a class="wordmark"[^>]*aria-label="LeoSuzu[^"]*"><svg class="logo"/);
+});
